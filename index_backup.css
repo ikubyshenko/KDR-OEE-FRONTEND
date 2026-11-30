@@ -1,0 +1,38 @@
+import { useState } from 'react'
+import { Sidebar } from './components/Sidebar'
+import { HomePage } from './pages/HomePage'
+import { ShiftsPage } from './pages/ShiftsPage'
+import { ShiftPage } from './pages/ShiftPage'
+import { SimulatorPage } from './pages/SimulatorPage'
+
+type Page = 'home' | 'shifts' | 'simulator'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('home')
+  const [activeShift, setActiveShift] = useState<string | null>(null)
+
+  function navigate(p: Page) {
+    setPage(p)
+    setActiveShift(null)
+  }
+
+  function openShift(id: string) {
+    setActiveShift(id)
+    setPage('shifts')
+  }
+
+  return (
+    <div className="app-shell flex min-h-screen">
+      <Sidebar page={page} onNavigate={navigate} />
+      <main className="main-content min-w-0">
+        {page === 'home' && <HomePage onOpenShift={openShift} onOpenShifts={() => navigate('shifts')} />}
+        {page === 'shifts' && (
+          activeShift
+            ? <ShiftPage shiftId={activeShift} onBack={() => setActiveShift(null)} />
+            : <ShiftsPage onOpenShift={setActiveShift} />
+        )}
+        {page === 'simulator' && <SimulatorPage />}
+      </main>
+    </div>
+  )
+}

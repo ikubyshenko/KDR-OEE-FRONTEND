@@ -1,0 +1,12 @@
+import { ShiftScreen } from '../components/ShiftScreen'
+
+export function ShiftPage({ shiftId, onBack }: { shiftId: string; onBack: () => void }) {
+  return (
+    <div className="page-container">
+      <button onClick={onBack} className="mb-6 inline-flex items-center gap-2 rounded-full px-3 py-2 text-[12px] font-semibold text-[#0071e3] transition-colors hover:bg-[#0071e3]/[0.07]">
+        <span className="text-[17px]">‹</span> Все смены
+      </button>
+      <ShiftScreen shiftId={shiftId} />
+    </div>
+  )
+}

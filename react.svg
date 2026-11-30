@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { api } from '../api'
+import type { ShiftInfo } from '../types'
+
+export function ShiftsPage({ onOpenShift }: { onOpenShift: (id: string) => void }) {
+  const [shifts, setShifts] = useState<ShiftInfo[]>([])
+  const [query, setQuery] = useState('')
+
+  useEffect(() => { api.listShifts().then(setShifts).catch(console.error) }, [])
+
+  const filtered = shifts.filter(s =>
+    `${s.shift_id} ${s.machine_id} ${s.product}`.toLowerCase().includes(query.toLowerCase())
+  )
+
+  return (
+    <div className="page-container">
+      <div className="mb-8">
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[.12em] text-[#86868b]">Рабочее пространство / Данные</div>
+        <h1 className="page-heading">Смены</h1>
+        <p className="page-subtitle">Просмотр и анализ производственных смен</p>
+      </div>
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full max-w-md">
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[17px] text-[#a1a1a6]">⌕</span>
+          <input
+            type="search"
+            placeholder="Поиск по смене, станку или изделию"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            className="field w-full pl-10"
+          />
+        </div>
+        <div className="text-[12px] text-[#86868b]">{filtered.length} из {shifts.length} смен</div>
+      </div>
+
+      <div className="overflow-hidden rounded-[18px] border border-black/[0.055] bg-white shadow-[0_2px_8px_rgba(0,0,0,.025)]">
+        <div className="grid grid-cols-[minmax(80px,.65fr)_minmax(110px,.8fr)_minmax(140px,1.5fr)_36px] gap-3 border-b border-black/[0.06] bg-[#fafafa] px-5 py-3 text-[10px] font-semibold uppercase tracking-[.09em] text-[#86868b]">
+          <span>Смена</span><span>Станок</span><span>Изделие</span><span />
+        </div>
+        {filtered.length === 0 ? (
+          <div className="px-5 py-12 text-center text-sm text-[#86868b]">
+            {shifts.length === 0 ? 'Загрузка данных…' : 'Ничего не найдено. Попробуйте изменить запрос.'}
+          </div>
+        ) : filtered.map(s => (
+          <button
+            key={`${s.machine_id}-${s.shift_id}`}
+            onClick={() => onOpenShift(s.shift_id)}
+            className="grid w-full grid-cols-[minmax(80px,.65fr)_minmax(110px,.8fr)_minmax(140px,1.5fr)_36px] items-center gap-3 border-b border-black/[0.045] px-5 py-4 text-left transition-colors last:border-0 hover:bg-[#f8faff]"
+          >
+            <span className="font-mono text-[12px] font-medium text-[#6e6e73]">{s.shift_id}</span>
+            <span className="text-[13px] font-medium text-[#424245]">{s.machine_id}</span>
+            <span className="truncate text-[13px] text-[#1d1d1f]">{s.product}</span>
+            <span className="text-right text-[17px] text-[#b0b0b5]">›</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
